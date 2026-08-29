@@ -1,0 +1,27 @@
+# Environments
+.env
+.env.local
+.env.*.local
+
+# Python virtual environment
+venv/
+.venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# System/IDE files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

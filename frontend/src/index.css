@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Colors: Calm Technology, Human Warmth, Cognitive Clarity */
+  /* Earthy, natural tones that reduce stress and provide high contrast without harshness */
+  --color-bg-primary: #FAF9F6;      /* Off-white / Soft Linen */
+  --color-bg-secondary: #F3F1EC;    /* Warm Stone / Sand */
+  --color-bg-tertiary: #EBE8E0;     /* Deeper Sand Accent */
+  
+  --color-text-primary: #1C2321;     /* Very dark charcoal/forest - extremely high contrast for readability */
+  --color-text-secondary: #4A5553;   /* Muted charcoal for descriptions */
+  --color-text-muted: #738280;       /* Lighter slate for secondary helpers */
+  
+  --color-accent: #3A6053;           /* Sage Forest Green - calm, natural, grounding */
+  --color-accent-hover: #2D4C41;     /* Slightly darker forest green for interaction states */
+  --color-accent-soft: #EBF1EF;      /* Soft sage tint for backgrounds and notifications */
+  --color-accent-terracotta: #D07B57; /* Warm Terracotta - high-contrast highlights / warnings */
+  
+  --color-border: #DFDAD0;           /* Clean stone-colored dividing line */
+  --color-border-focus: #3A6053;     /* Focus outline matches the calm accent */
+
+  /* Border radius system */
+  --radius-premium: 16px;
+  --radius-button: 12px;
+  
+  /* Focus system */
+  --focus-ring: 3px solid rgba(58, 96, 83, 0.4);
+}
+
+/* Base resets & focus indicators */
+@layer base {
+  body {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Clear accessibility focus ring */
+  *:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Design Primitives */
+@layer components {
+  /* Custom calm button style */
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-4 text-lg font-medium text-white bg-accent hover:bg-accent-hover transition-all duration-300 rounded-button shadow-sm active:scale-[0.98] focus:outline-none min-h-[56px] min-w-[200px];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-4 text-lg font-medium text-text-primary bg-bg-secondary hover:bg-bg-tertiary transition-all duration-300 rounded-button border border-border active:scale-[0.98] focus:outline-none min-h-[56px] min-w-[200px];
+  }
+
+  /* Custom card styling - no excessive shadows, subtle depth */
+  .card-calm {
+    @apply bg-bg-secondary border border-border rounded-premium p-6 transition-all duration-300 hover:border-text-muted/30;
+  }
+}
+
+/* Subtle ambient details */
+.ambient-glow {
+  position: absolute;
+  width: 50vw;
+  height: 50vw;
+  max-width: 600px;
+  max-height: 600px;
+  background: radial-gradient(circle, rgba(58, 96, 83, 0.04) 0%, rgba(250, 249, 246, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
