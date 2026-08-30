@@ -84,3 +84,11 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     response: str
     context: dict
+
+class MemoryUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+
+class KnownPersonUpdate(BaseModel):
+    name: Optional[str] = None
+    relationship: Optional[str] = None

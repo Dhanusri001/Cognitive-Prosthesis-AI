@@ -93,12 +93,21 @@ class MemoryService:
                 ]
             )
             
-            results = self.client.search(
-                collection_name=self.collection_name,
-                query_vector=query_vector,
-                query_filter=patient_filter,
-                limit=top_k
-            )
+            if hasattr(self.client, "query_points"):
+                results_obj = self.client.query_points(
+                    collection_name=self.collection_name,
+                    query=query_vector,
+                    query_filter=patient_filter,
+                    limit=top_k
+                )
+                results = results_obj.points
+            else:
+                results = self.client.search(
+                    collection_name=self.collection_name,
+                    query_vector=query_vector,
+                    query_filter=patient_filter,
+                    limit=top_k
+                )
             
             memories = []
             for hit in results:

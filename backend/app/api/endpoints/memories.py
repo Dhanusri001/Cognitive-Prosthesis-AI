@@ -4,7 +4,7 @@ from typing import List
 
 from app.db.session import get_db
 from app.db.models import Memory, Patient
-from app.schemas.schemas import MemoryCreate, MemoryResponse
+from app.schemas.schemas import MemoryCreate, MemoryResponse, MemoryUpdate
 from app.services.memory import memory_service
 
 router = APIRouter(prefix="/patients/{patient_id}/memories", tags=["memories"])
@@ -63,3 +63,38 @@ def delete_memory(patient_id: int, memory_id: int, db: Session = Depends(get_db)
         print(f"Failed to delete memory ID {memory_id} from Qdrant: {e}")
         
     return None
+
+@router.put("/{memory_id}", response_model=MemoryResponse)
+def update_memory(
+    patient_id: int,
+    memory_id: int,
+    memory: MemoryUpdate,
+    db: Session = Depends(get_db)
+):
+    db_memory = db.query(Memory).filter(
+        Memory.patient_id == patient_id,
+        Memory.id == memory_id
+    ).first()
+    if db_memory is None:
+        raise HTTPException(status_code=404, detail="Memory not found")
+        
+    if memory.title is not None:
+        db_memory.title = memory.title
+    if memory.content is not None:
+        db_memory.content = memory.content
+        
+    db.commit()
+    db.refresh(db_memory)
+
+    # Re-index in Qdrant (upsert overrides existing ID)
+    try:
+        memory_service.index_memory(
+            patient_id=patient_id,
+            memory_id=db_memory.id,
+            title=db_memory.title,
+            content=db_memory.content
+        )
+    except Exception as e:
+        print(f"Failed to re-index memory ID {db_memory.id} in Qdrant: {e}")
+        
+    return db_memory

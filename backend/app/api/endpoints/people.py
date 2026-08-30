@@ -7,7 +7,7 @@ from typing import List
 
 from app.db.session import get_db
 from app.db.models import KnownPerson, Patient
-from app.schemas.schemas import KnownPersonResponse
+from app.schemas.schemas import KnownPersonResponse, KnownPersonUpdate
 from app.ai.face.service import face_recognition_service
 from app.core.config import settings
 
@@ -114,3 +114,26 @@ def delete_known_person(patient_id: int, person_id: int, db: Session = Depends(g
     db.delete(person)
     db.commit()
     return None
+
+@router.put("/{person_id}", response_model=KnownPersonResponse)
+def update_known_person(
+    patient_id: int,
+    person_id: int,
+    person_data: KnownPersonUpdate,
+    db: Session = Depends(get_db)
+):
+    db_person = db.query(KnownPerson).filter(
+        KnownPerson.patient_id == patient_id,
+        KnownPerson.id == person_id
+    ).first()
+    if db_person is None:
+        raise HTTPException(status_code=404, detail="Person not found")
+        
+    if person_data.name is not None:
+        db_person.name = person_data.name
+    if person_data.relationship is not None:
+        db_person.relationship = person_data.relationship
+        
+    db.commit()
+    db.refresh(db_person)
+    return db_person

@@ -19,12 +19,48 @@ async def chat_conversation(
     if not patient:
         raise HTTPException(status_code=404, detail="Patient not found")
         
-    # 2. Fetch recognized person details if provided
+    # 2. Fetch recognized person details if provided or mentioned in message text
     person_name = None
     relationship = None
-    if payload.recognized_person_id:
+    person_id = payload.recognized_person_id
+
+    known_people = db.query(KnownPerson).filter(KnownPerson.patient_id == payload.patient_id).all()
+
+    if not person_id:
+        # Search for any known person's name in the message
+        for p in known_people:
+            if p.name.lower() in payload.message.lower() and p.name.lower() != patient.full_name.lower():
+                person_id = p.id
+                break
+
+    # Fetch recent interactions for conversation context
+    recent_interactions = db.query(Interaction).filter(
+        Interaction.patient_id == payload.patient_id
+    ).order_by(Interaction.created_at.desc()).limit(5).all()
+    recent_interactions = list(reversed(recent_interactions))
+
+    # Resolve pronoun reference using recent interactions (Context preservation)
+    pronouns = ["she", "her", "he", "him", "they", "them", "this person", "that person"]
+    message_words = payload.message.lower().split()
+    has_pronoun = any(p in message_words for p in pronouns) or "who is she" in payload.message.lower() or "who is he" in payload.message.lower()
+
+    if has_pronoun and not person_id:
+        for inter in reversed(recent_interactions):
+            if inter.recognized_person_id:
+                person_id = inter.recognized_person_id
+                break
+            # Fallback to checking names mentioned in previous logs
+            for kp in known_people:
+                if (inter.user_message and kp.name.lower() in inter.user_message.lower()) or \
+                   (inter.assistant_response and kp.name.lower() in inter.assistant_response.lower()):
+                    person_id = kp.id
+                    break
+            if person_id:
+                break
+
+    if person_id:
         person = db.query(KnownPerson).filter(
-            KnownPerson.id == payload.recognized_person_id,
+            KnownPerson.id == person_id,
             KnownPerson.patient_id == payload.patient_id
         ).first()
         if person:
@@ -36,14 +72,14 @@ async def chat_conversation(
     try:
         # Search Qdrant with user message or person name if person recognized
         search_query = payload.message
-        if person_name and "who" in payload.message.lower():
+        if person_name:
             search_query = f"{person_name} {relationship} {payload.message}"
             
         memories = memory_service.retrieve_memories(
             patient_id=payload.patient_id,
             query=search_query,
             top_k=3,
-            threshold=0.35
+            threshold=0.30
         )
     except Exception as e:
         print(f"Error retrieving memories for chat: {e}")
@@ -70,7 +106,7 @@ async def chat_conversation(
             interaction_type=interaction_type,
             user_message=payload.message,
             assistant_response=assistant_response,
-            recognized_person_id=payload.recognized_person_id,
+            recognized_person_id=person_id,
             emotion_signal=payload.emotion_signal
         )
         db.add(interaction)

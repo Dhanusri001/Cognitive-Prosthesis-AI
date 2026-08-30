@@ -4,29 +4,28 @@
 
 :root {
   /* Colors: Calm Technology, Human Warmth, Cognitive Clarity */
-  /* Earthy, natural tones that reduce stress and provide high contrast without harshness */
-  --color-bg-primary: #FAF9F6;      /* Off-white / Soft Linen */
-  --color-bg-secondary: #F3F1EC;    /* Warm Stone / Sand */
-  --color-bg-tertiary: #EBE8E0;     /* Deeper Sand Accent */
+  --color-bg-primary: #F9F7FA;       /* Main page background */
+  --color-bg-secondary: #E5D2E5;     /* Cards, memory cards, soft containers */
+  --color-bg-tertiary: #D6D6F2;      /* Soft Highlight / AI status / subtle info */
   
-  --color-text-primary: #1C2321;     /* Very dark charcoal/forest - extremely high contrast for readability */
-  --color-text-secondary: #4A5553;   /* Muted charcoal for descriptions */
-  --color-text-muted: #738280;       /* Lighter slate for secondary helpers */
+  --color-text-primary: #3D3540;     /* Primary text / headings / readable labels */
+  --color-text-secondary: #3D3540;   /* Supporting text */
+  --color-text-muted: #5D5460;       /* Lighter slate for helpers */
   
-  --color-accent: #3A6053;           /* Sage Forest Green - calm, natural, grounding */
-  --color-accent-hover: #2D4C41;     /* Slightly darker forest green for interaction states */
-  --color-accent-soft: #EBF1EF;      /* Soft sage tint for backgrounds and notifications */
-  --color-accent-terracotta: #D07B57; /* Warm Terracotta - high-contrast highlights / warnings */
+  --color-accent: #9A6F9A;           /* Primary buttons / active nav / important actions */
+  --color-accent-hover: #825B82;     /* Slightly darker primary for hover */
+  --color-accent-soft: #ECCEDA;      /* Soft Interactive Area / recognition highlight */
+  --color-accent-terracotta: #BB83A8; /* Secondary buttons / icons / supporting accents */
   
-  --color-border: #DFDAD0;           /* Clean stone-colored dividing line */
-  --color-border-focus: #3A6053;     /* Focus outline matches the calm accent */
-
+  --color-border: #D1B8D1;           /* Soft card borders */
+  --color-border-focus: #9A6F9A;
+ 
   /* Border radius system */
-  --radius-premium: 16px;
-  --radius-button: 12px;
+  --radius-premium: 20px;
+  --radius-button: 14px;
   
   /* Focus system */
-  --focus-ring: 3px solid rgba(58, 96, 83, 0.4);
+  --focus-ring: 3px solid rgba(154, 111, 154, 0.4);
 }
 
 /* Base resets & focus indicators */
@@ -52,7 +51,7 @@
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-6 py-4 text-lg font-medium text-text-primary bg-bg-secondary hover:bg-bg-tertiary transition-all duration-300 rounded-button border border-border active:scale-[0.98] focus:outline-none min-h-[56px] min-w-[200px];
+    @apply inline-flex items-center justify-center px-6 py-4 text-lg font-medium text-white bg-[var(--color-accent-terracotta)] hover:opacity-90 transition-all duration-300 rounded-button active:scale-[0.98] focus:outline-none min-h-[56px] min-w-[200px];
   }
 
   /* Custom card styling - no excessive shadows, subtle depth */
@@ -68,8 +67,24 @@
   height: 50vw;
   max-width: 600px;
   max-height: 600px;
-  background: radial-gradient(circle, rgba(58, 96, 83, 0.04) 0%, rgba(250, 249, 246, 0) 70%);
+  background: radial-gradient(circle, rgba(154, 111, 154, 0.04) 0%, rgba(249, 247, 250, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
   z-index: 0;
+}
+/* Accessibility support classes */
+.font-accessible-sm { font-size: 1.1rem; }
+.font-accessible-base { font-size: 1.3rem; }
+.font-accessible-lg { font-size: 1.6rem; }
+.font-accessible-xl { font-size: 2.2rem; }
+
+/* High contrast mode overrides */
+.high-contrast {
+  --color-bg-primary: #FFFFFF;
+  --color-bg-secondary: #F0F0F0;
+  --color-text-primary: #000000;
+  --color-text-secondary: #111111;
+  --color-accent: #003322;
+  --color-accent-terracotta: #882200;
+  --color-border: #000000;
 }

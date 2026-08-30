@@ -117,3 +117,4 @@ if __name__ == "__main__":
     # Ensure tables are created
     Base.metadata.create_all(bind=engine)
     seed_data()
+
